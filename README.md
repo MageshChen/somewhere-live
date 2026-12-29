@@ -23,6 +23,8 @@ Push to GitHub, then Settings > Pages > deploy from the main branch.
 - Search results are not reviewed by hand, so a stream may not match the place exactly.
 - Weather: Open-Meteo free tier, non-commercial use only.
 - Imaginary worlds are generated art.
+- **Earth view** shows recorded satellite imagery of the place (Esri World Imagery, no key or login) and links to Google Earth. The small map can switch between street and satellite tiles. Use it when YouTube is unavailable or asks you to sign in.
+- Some YouTube streams show a "sign in to confirm you're not a bot" prompt; that is YouTube's own check, not the app. Earth view and the pinned streams are the alternatives.
 
 ## Files
     index.html          page

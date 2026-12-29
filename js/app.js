@@ -13,12 +13,18 @@ let stopArt;
 let clock;
 let map;
 let marker;
+let stageMap; // satellite map shown on the stage while Earth view is on
+let earthOn = false;
+const IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const IMAGERY_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
 
 if (window.L) {
   map = window.L.map('map').setView([20, 0], 1);
-  window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  const streets = window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
   }).addTo(map);
+  const satellite = window.L.tileLayer(IMAGERY, { attribution: IMAGERY_CREDIT });
+  window.L.control.layers({ 'Street map': streets, 'Satellite': satellite }).addTo(map);
 }
 
 for (const value of ['all', ...new Set(places.map((p) => p.category))]) {
@@ -26,6 +32,16 @@ for (const value of ['all', ...new Set(places.map((p) => p.category))]) {
 }
 
 const hasSpot = (p) => p.lat !== undefined;
+const earthUrl = ({ lat, lng }) => `https://earth.google.com/web/@${lat},${lng},0a,2000d,35y,0h,0t,0r`;
+
+function earthLink(place) {
+  const link = document.createElement('a');
+  link.href = earthUrl(place);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = 'Open in Google Earth ↗';
+  return link;
+}
 
 function randomPlace() {
   const wanted = $('category').value;
@@ -51,12 +67,20 @@ async function show(place) {
   save('last', place.id);
   stopArt?.();
   stopArt = undefined;
+  stageMap?.remove();
+  stageMap = undefined;
+  earthOn = false;
+  $('earth').setAttribute('aria-pressed', 'false');
+  $('earth').textContent = 'Earth view';
   clearInterval(clock);
   $('screen').replaceChildren();
   $('name').textContent = place.name;
   $('meta').textContent = place.category;
   $('note').textContent = '';
   $('street').disabled = !hasSpot(place);
+  $('earth').disabled = !hasSpot(place);
+  $('links').classList.toggle('hidden', !hasSpot(place));
+  if (hasSpot(place)) $('googleEarth').href = earthUrl(place);
   renderFavs();
 
   marker?.remove();
@@ -100,6 +124,23 @@ async function show(place) {
   }
 }
 
+// YouTube-free alternative: recorded satellite imagery of the place, no key or login.
+function showEarth(place) {
+  visit++; // ignore any stream or weather response still on its way
+  stopArt?.();
+  stopArt = undefined;
+  earthOn = true;
+  $('earth').setAttribute('aria-pressed', 'true');
+  $('earth').textContent = 'Back to live';
+  const holder = document.createElement('div');
+  holder.className = 'earth-map';
+  $('screen').replaceChildren(holder);
+  stageMap = window.L.map(holder).setView([place.lat, place.lng], 12);
+  window.L.tileLayer(IMAGERY, { attribution: IMAGERY_CREDIT }).addTo(stageMap);
+  window.L.circleMarker([place.lat, place.lng], { radius: 7 }).addTo(stageMap);
+  $('note').replaceChildren('Satellite imagery — recorded, not live. ', earthLink(place));
+}
+
 async function showWeather(place, isCurrent) {
   try {
     const weather = await getWeather(place);
@@ -134,6 +175,11 @@ $('fav').onclick = () => {
   renderFavs();
 };
 $('breeze').onclick = () => $('breeze').setAttribute('aria-pressed', toggleBreeze());
+$('earth').onclick = () => {
+  if (!hasSpot(current)) return;
+  if (earthOn) show(current);
+  else showEarth(current);
+};
 $('street').onclick = () => {
   const key = load('mapsKey', '');
   const spot = `${current.lat},${current.lng}`;
@@ -142,6 +188,11 @@ $('street').onclick = () => {
     return;
   }
   visit++; // cancel any stream still loading
+  stageMap?.remove();
+  stageMap = undefined;
+  earthOn = false;
+  $('earth').setAttribute('aria-pressed', 'false');
+  $('earth').textContent = 'Earth view';
   const frame = document.createElement('iframe');
   frame.src = `https://www.google.com/maps/embed/v1/streetview?${new URLSearchParams({ key, location: spot })}`;
   frame.allowFullscreen = true;

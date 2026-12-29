@@ -59,7 +59,12 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
 - `imaginary` places are generated canvas art (`art: "stars" | "waves"`), labelled
   "generated art, not a live camera".
 - Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise shows a
-  note. Nothing in the app opens a new tab.
+  note. It stays inside the app.
+- Earth view (`#earth` button) replaces the stage with a satellite map of the place
+  (Esri World Imagery tiles, no key, no login) and a link to Google Earth; the side
+  map has a Street map / Satellite layer switch; places with coordinates get an
+  "Open in Google Earth" link under the map (the one intentional new-tab link; the
+  in-app Earth view is the default). Labelled recorded imagery, not live.
 - Without a YouTube key, random picks are limited to places that play in-page
   (pinned `videoIds`, `channelId` or art); if a stream fails, the app skips to another
   place. No YouTube links.
@@ -88,7 +93,7 @@ See `js/imaginary.js` for the two art modes.
 
 ## Current state
 
-_Last updated: 2026-12-29, by Adam, commit `5a9300a`._
+_Last updated: 2026-12-29, by Adam._
 
 - GitHub Pages is live at https://mageshchen.github.io/somewhere-live/ — source `main`,
   `/` root, HTTPS enforced. Every push to `main` redeploys automatically.
@@ -97,6 +102,8 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 - Claude's latest change: no YouTube links; a failed stream skips to another place.
 - Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
   Ids came from web search; none has been checked playing on the real site.
+- Adam's latest change: Earth view (satellite imagery, no key/login), street/satellite
+  switch on the side map, and "Open in Google Earth" link. Not yet checked in a browser.
 - Not built yet: Windy webcams, a bigger places list, automated checks.
 - Nobody has yet confirmed on a real browser + real YouTube key that live search,
   map, weather and street view all work end to end.
@@ -110,6 +117,8 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
       for places where YouTube has nothing live; label it as still imagery.
 - [ ] Grow `data/places.json` with more real places per category (cities, landmarks,
       beaches, wildlife, sky, underwater, space). Prefer official/public cams.
+- [x] Add an Earth/satellite view (Esri World Imagery, no key) and an "Open in Google
+      Earth" link as a YouTube-free alternative — done by Adam, 2026-12-29.
 - [ ] Add a short note in `README.md` about `AGENTS.md` / `CLAUDE.md` if it helps
       contributors.
 - [ ] Optional: a tiny check script (no build step) that validates `places.json`
@@ -124,6 +133,9 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
   clearly labelled, never presented as live.
 - 2026-12-29 — Magesh wants to stay inside the app: without a key, pick in-page places;
   never link out to YouTube; skip failed streams.
+- 2026-12-29 — YouTube's own sign-in/bot prompts cannot be controlled from the app;
+  Earth view (recorded satellite imagery, no key/login) is the fallback that avoids
+  YouTube entirely, and it must stay labelled as not live.
 
 ## Blocked / needs Magesh
 
@@ -136,6 +148,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |
 | 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
 | 2026-12-29 | Claude | see `git log` | Removed YouTube links; failed streams skip to another place (Magesh asked to stay in the app). |
 | 2026-12-29 | Claude | see `git log` | Pinned streams so places play in-page without a key. |
