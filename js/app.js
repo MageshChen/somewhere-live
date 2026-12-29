@@ -35,20 +35,14 @@ function randomPlace() {
     const inApp = pool.filter((p) => p.videoIds || p.channelId || p.art);
     if (inApp.length) pool = inApp;
   }
+  const untried = pool.filter((p) => !failed.has(p.id));
+  pool = untried.length ? untried : places.filter((p) => p.art);
   const lastId = current?.id ?? load('last', null);
   if (pool.length > 1) pool = pool.filter((p) => p.id !== lastId);
   return pool[Math.floor(Math.random() * pool.length)];
 }
 
-function searchLink(place) {
-  const link = document.createElement('a');
-  link.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.query)}&sp=EgJAAQ%253D%253D`;
-  link.target = '_blank';
-  link.rel = 'noopener';
-  link.textContent = `▶ Watch ${place.name} live on YouTube`;
-  link.className = 'watch';
-  return link;
-}
+const failed = new Set(); // places whose stream did not play in this session
 
 async function show(place) {
   const mine = ++visit;
@@ -89,15 +83,16 @@ async function show(place) {
     return;
   }
 
+  // Never send the viewer away: skip to another place that can play here.
   const fail = (message) => {
     if (!isCurrent()) return;
-    $('screen').replaceChildren(searchLink(place));
-    $('note').textContent = message;
+    failed.add(place.id);
+    show(randomPlace()).then(() => { $('note').textContent = `${place.name}: ${message} Moved on.`; });
   };
   try {
     const ids = await findVideos(place, load('ytKey', ''));
     if (!isCurrent()) return;
-    const none = load('ytKey', '') ? 'No working live stream found.' : 'Opens YouTube in a new tab. No key needed.';
+    const none = 'no working live stream.';
     if (!ids.length) return fail(none);
     await play($('screen'), ids, isCurrent, () => fail(none));
   } catch (error) {

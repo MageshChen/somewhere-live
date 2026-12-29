@@ -61,7 +61,8 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
 - Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise opens
   Google Maps in a new tab.
 - Without a YouTube key, random picks are limited to places that play in-page
-  (pinned `videoIds`, `channelId` or art); if a stream fails, a YouTube link shows.
+  (pinned `videoIds`, `channelId` or art); if a stream fails, the app skips to another
+  place. No YouTube links.
 
 ## Files
 
@@ -93,9 +94,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
   `/` root, HTTPS enforced. Every push to `main` redeploys automatically.
 - First version works: random place, categories, Next, favourites, map, weather/time,
   breeze, imaginary worlds, street view (in-page with key, new tab without).
-- Claude's latest change: with no YouTube key, the stage shows
-  "▶ Watch <place> live on YouTube" linking to YouTube live-filtered results; with a
-  key, a working stream is embedded or a fallback link is shown.
+- Claude's latest change: no YouTube links; a failed stream skips to another place.
 - Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
   Ids came from web search; none has been checked playing on the real site.
 - Not built yet: Windy webcams, a bigger places list, automated checks.
@@ -124,7 +123,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 - 2026-12-29 — "Outside the universe" and "imaginary" are generated art and must stay
   clearly labelled, never presented as live.
 - 2026-12-29 — Magesh wants to stay inside the app: without a key, pick in-page places;
-  the YouTube link is only a fallback.
+  never link out to YouTube; skip failed streams.
 
 ## Blocked / needs Magesh
 
@@ -137,6 +136,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Claude | see `git log` | Removed YouTube links; failed streams skip to another place (Magesh asked to stay in the app). |
 | 2026-12-29 | Claude | see `git log` | Pinned streams so places play in-page without a key. |
 | 2026-12-29 | Adam | see `git log` | Added `AGENTS.md` (this file) and `CLAUDE.md` pointer; no app code changed. |
 | 2026-12-29 | Claude | `5a9300a` | Link to YouTube live results when no key is set. |
