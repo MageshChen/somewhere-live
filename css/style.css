@@ -17,3 +17,4 @@ dialog label { display: block; margin-bottom: .75rem; }
 dialog input { display: block; width: 18rem; max-width: 100%; }
 a { color: #8fd0ff; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+#screen .watch { display: grid; place-items: center; height: 100%; padding: 1rem; font-size: 1.3rem; text-align: center; }

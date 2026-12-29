@@ -8,7 +8,7 @@ Open http://localhost:8000 (double-clicking index.html will not work).
 
 ## Keys
 Click **API keys** in the app.
-- **YouTube Data API v3** (free, daily quota): enable it in Google Cloud Console and create a key. Without it, only the two pinned underwater streams are tried.
+- **YouTube Data API v3** (free, daily quota): enable it in Google Cloud Console and create a key. Without it, each place links to YouTube's live results (two underwater streams try to play in the page).
 - **Maps Embed API** (optional): shows street view inside the app; otherwise it opens in Google Maps.
 
 Never commit keys. Keys typed in the app stay in your browser.

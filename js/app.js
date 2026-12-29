@@ -30,11 +30,6 @@ const hasSpot = (p) => p.lat !== undefined;
 function randomPlace() {
   const wanted = $('category').value;
   let pool = places.filter((p) => wanted === 'all' || p.category === wanted);
-  // Without a key, only pinned streams and generated worlds can show anything.
-  if (!load('ytKey', '')) {
-    const playable = pool.filter((p) => p.videoId || p.art);
-    if (playable.length) pool = playable;
-  }
   const lastId = current?.id ?? load('last', null);
   if (pool.length > 1) pool = pool.filter((p) => p.id !== lastId);
   return pool[Math.floor(Math.random() * pool.length)];
@@ -42,10 +37,11 @@ function randomPlace() {
 
 function searchLink(place) {
   const link = document.createElement('a');
-  link.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.query)}`;
+  link.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(place.query)}&sp=EgJAAQ%253D%253D`;
   link.target = '_blank';
   link.rel = 'noopener';
-  link.textContent = 'Search on YouTube';
+  link.textContent = `▶ Watch ${place.name} live on YouTube`;
+  link.className = 'watch';
   return link;
 }
 
@@ -81,13 +77,13 @@ async function show(place) {
 
   const fail = (message) => {
     if (!isCurrent()) return;
-    $('screen').replaceChildren();
-    $('note').replaceChildren(`${message} `, searchLink(place));
+    $('screen').replaceChildren(searchLink(place));
+    $('note').textContent = message;
   };
   try {
     const ids = await findVideos(place, load('ytKey', ''));
     if (!isCurrent()) return;
-    const none = load('ytKey', '') ? 'No working live stream found.' : 'To see this place, click "API keys" and add a YouTube Data API key.';
+    const none = load('ytKey', '') ? 'No working live stream found.' : 'Opens YouTube in a new tab. No key needed.';
     if (!ids.length) return fail(none);
     await play($('screen'), ids, isCurrent, () => fail(none));
   } catch (error) {
