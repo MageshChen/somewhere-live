@@ -30,6 +30,11 @@ const hasSpot = (p) => p.lat !== undefined;
 function randomPlace() {
   const wanted = $('category').value;
   let pool = places.filter((p) => wanted === 'all' || p.category === wanted);
+  // Without a key, only pinned streams and generated worlds can show anything.
+  if (!load('ytKey', '')) {
+    const playable = pool.filter((p) => p.videoId || p.art);
+    if (playable.length) pool = playable;
+  }
   const lastId = current?.id ?? load('last', null);
   if (pool.length > 1) pool = pool.filter((p) => p.id !== lastId);
   return pool[Math.floor(Math.random() * pool.length)];
@@ -82,7 +87,7 @@ async function show(place) {
   try {
     const ids = await findVideos(place, load('ytKey', ''));
     if (!isCurrent()) return;
-    const none = load('ytKey', '') ? 'No working live stream found.' : 'Add a YouTube API key to load this place.';
+    const none = load('ytKey', '') ? 'No working live stream found.' : 'To see this place, click "API keys" and add a YouTube Data API key.';
     if (!ids.length) return fail(none);
     await play($('screen'), ids, isCurrent, () => fail(none));
   } catch (error) {
