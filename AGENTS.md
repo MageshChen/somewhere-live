@@ -106,8 +106,10 @@ _Last updated: 2026-12-29, by Adam._
   Ids came from web search; none has been checked playing on the real site.
 - Adam's latest change: Earth view (satellite imagery, no key/login), street/satellite
   switch on the side map, "Open in Google Earth" link, and automatic Earth-view fallback
-  when a stream errors or does not start in 8 s. Earth view checked in the in-app
-  browser on the live site (Shibuya) — tiles load, toggle works.
+  when a stream errors or does not start in 8 s. Checked in the in-app browser on the
+  live site: Earth view tiles load for Shibuya and toggle works; a blocked YouTube
+  embed (Shark Lagoon) fell back to satellite imagery after 8 s with the note shown.
+  YouTube embeds were blocked/bot-checked in that browser, so live video is unverified.
 - Not built yet: Windy webcams, a bigger places list, automated checks.
 - Nobody has yet confirmed on a real browser + real YouTube key that live search,
   map, weather and street view all work end to end.
@@ -156,7 +158,7 @@ _Last updated: 2026-12-29, by Adam._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
-| 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). |
+| 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). Verified live: blocked Shark Lagoon embed fell back to satellite. |
 | 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |
 | 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
 | 2026-12-29 | Claude | see `git log` | Removed YouTube links; failed streams skip to another place (Magesh asked to stay in the app). |
