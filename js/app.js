@@ -138,7 +138,7 @@ $('street').onclick = () => {
   const key = load('mapsKey', '');
   const spot = `${current.lat},${current.lng}`;
   if (!key) {
-    window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${spot}`, '_blank', 'noopener');
+    $('note').textContent = 'Street view needs a Google Maps key (API keys button).';
     return;
   }
   visit++; // cancel any stream still loading

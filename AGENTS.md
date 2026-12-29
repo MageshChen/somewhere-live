@@ -58,8 +58,8 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
   `videoIds`; weather/time from Open-Meteo; map from OSM tiles via Leaflet.
 - `imaginary` places are generated canvas art (`art: "stars" | "waves"`), labelled
   "generated art, not a live camera".
-- Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise opens
-  Google Maps in a new tab.
+- Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise shows a
+  note. Nothing in the app opens a new tab.
 - Without a YouTube key, random picks are limited to places that play in-page
   (pinned `videoIds`, `channelId` or art); if a stream fails, the app skips to another
   place. No YouTube links.
@@ -93,7 +93,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 - GitHub Pages is live at https://mageshchen.github.io/somewhere-live/ — source `main`,
   `/` root, HTTPS enforced. Every push to `main` redeploys automatically.
 - First version works: random place, categories, Next, favourites, map, weather/time,
-  breeze, imaginary worlds, street view (in-page with key, new tab without).
+  breeze, imaginary worlds, street view (needs a Maps key).
 - Claude's latest change: no YouTube links; a failed stream skips to another place.
 - Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
   Ids came from web search; none has been checked playing on the real site.
@@ -136,6 +136,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
 | 2026-12-29 | Claude | see `git log` | Removed YouTube links; failed streams skip to another place (Magesh asked to stay in the app). |
 | 2026-12-29 | Claude | see `git log` | Pinned streams so places play in-page without a key. |
 | 2026-12-29 | Adam | see `git log` | Added `AGENTS.md` (this file) and `CLAUDE.md` pointer; no app code changed. |

@@ -9,7 +9,7 @@ Open http://localhost:8000 (double-clicking index.html will not work).
 ## Keys
 Click **API keys** in the app.
 - **YouTube Data API v3** (free, daily quota): enable it in Google Cloud Console and create a key. Without it, only places with a pinned stream, channel or generated world are picked, so you stay in the app.
-- **Maps Embed API** (optional): shows street view inside the app; otherwise it opens in Google Maps.
+- **Maps Embed API** (optional): shows street view inside the app; otherwise the app shows a note.
 
 Never commit keys. Keys typed in the app stay in your browser.
 
