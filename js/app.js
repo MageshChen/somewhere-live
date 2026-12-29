@@ -27,7 +27,7 @@ if (window.L) {
   window.L.control.layers({ 'Street map': streets, 'Satellite': satellite }).addTo(map);
 }
 
-for (const value of ['all', ...new Set(places.map((p) => p.category))]) {
+for (const value of ['peaceful', 'all', ...new Set(places.map((p) => p.category))]) {
   $('category').add(new Option(value, value));
 }
 
@@ -45,17 +45,18 @@ function earthLink(place) {
 
 function randomPlace() {
   const wanted = $('category').value;
-  let pool = places.filter((p) => wanted === 'all' || p.category === wanted);
-  // Without a key, stick to places that play inside the app.
-  if (!load('ytKey', '')) {
-    const inApp = pool.filter((p) => p.videoIds || p.channelId || p.art);
-    if (inApp.length) pool = inApp;
+  const pool = wanted === 'peaceful'
+    ? places.filter((p) => p.calm)
+    : places.filter((p) => wanted === 'all' || p.category === wanted);
+  let untried = pool.filter((p) => !failed.has(p.id));
+  if (!untried.length) {
+    // Tried everything here; failed places can come round again (they show Earth view).
+    failed.clear();
+    untried = pool;
   }
-  const untried = pool.filter((p) => !failed.has(p.id));
-  pool = untried.length ? untried : places.filter((p) => p.art);
   const lastId = current?.id ?? load('last', null);
-  if (pool.length > 1) pool = pool.filter((p) => p.id !== lastId);
-  return pool[Math.floor(Math.random() * pool.length)];
+  if (untried.length > 1) untried = untried.filter((p) => p.id !== lastId);
+  return untried[Math.floor(Math.random() * untried.length)];
 }
 
 const failed = new Set(); // places whose stream did not play in this session

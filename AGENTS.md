@@ -47,12 +47,15 @@ the status log at the bottom.
 
 ## Product
 
-Open the app and land on a random place on Earth with a live view. Buttons: Next place,
-category filter, Save favourite, Street view, Calm breeze, API keys. Side panel: name,
-category + local time + weather, Leaflet map, favourites list.
+Open the app and land on a random **peaceful** place on Earth (Magesh's goal: a calm
+app that brings him peace — mountains, lush green, quiet temples, deep valleys with
+rivers). Buttons: Earth view, Next place, category filter, Save favourite, Street view,
+Calm breeze, API keys. Side panel: name, category + local time + weather, Leaflet map,
+favourites list.
 
-Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space`,
-`imaginary`.
+Categories: `mountain`, `lake`, `valley`, `forest`, `river`, `temple` (the calm set,
+marked `calm: true` and grouped by the default **peaceful** filter), plus `city`,
+`landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space`, `imaginary`.
 
 - Real places use YouTube live search (Data API v3 key) with optional pinned
   `videoIds`; weather/time from Open-Meteo; map from OSM tiles via Leaflet.
@@ -65,11 +68,13 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
   map has a Street map / Satellite layer switch; places with coordinates get an
   "Open in Google Earth" link under the map (the one intentional new-tab link; the
   in-app Earth view is the default). Labelled recorded imagery, not live.
-- Without a YouTube key, random picks are limited to places that play in-page
-  (pinned `videoIds`, `channelId` or art). No YouTube links.
-- If a stream errors or has not started within 8 s (`js/video.js` watchdog), a place
-  with coordinates falls back to its satellite Earth view; places without coordinates
-  skip to another place.
+- The category dropdown starts with `peaceful` (selected by default; picks places with
+  `calm: true`), then `all`, then each category in `places.json`. No YouTube links.
+- Every place is now reachable without a key: places with no pinned stream go straight
+  to Earth view. If a stream errors or has not started within 8 s (`js/video.js`
+  watchdog), a place with coordinates falls back to its satellite Earth view; places
+  without coordinates skip to another place. `failed` is cleared when a pool runs out
+  rather than falling back to art only.
 
 ## Files
 
@@ -89,9 +94,11 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
 
 ## Place schema (`data/places.json`)
 
-`id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoIds` (list of pinned
-YouTube ids), optional `channelId` (embeds that channel's live stream), optional `art` (`"stars"` or `"waves"`). Entries with `art` have no `lat`/`lng`.
-See `js/imaginary.js` for the two art modes.
+`id`, `name`, `category`, `lat`, `lng`, `query`, optional `calm: true` (include in the
+default `peaceful` filter), optional `videoIds` (list of pinned YouTube ids), optional
+`channelId` (embeds that channel's live stream), optional `art` (`"stars"` or
+`"waves"`). Entries with `art` have no `lat`/`lng`. See `js/imaginary.js` for the two
+art modes.
 
 ## Current state
 
@@ -104,13 +111,19 @@ _Last updated: 2026-12-29, by Adam._
 - Claude's latest change: no YouTube links; a failed stream skips to another place.
 - Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
   Ids came from web search; none has been checked playing on the real site.
-- Adam's latest change: Earth view (satellite imagery, no key/login), street/satellite
-  switch on the side map, "Open in Google Earth" link, and automatic Earth-view fallback
-  when a stream errors or does not start in 8 s. Checked in the in-app browser on the
-  live site: Earth view tiles load for Shibuya and toggle works; a blocked YouTube
-  embed (Shark Lagoon) fell back to satellite imagery after 8 s with the note shown.
-  YouTube embeds were blocked/bot-checked in that browser, so live video is unverified.
-- Not built yet: Windy webcams, a bigger places list, automated checks.
+- Adam's latest change: **peaceful default** — 45 calm places (9 mountain, 3 lake,
+  8 valley, 7 forest, 5 river, 13 temple) marked `calm: true`; the `peaceful` category
+  is selected on load; random picks no longer restricted to pinned places so every
+  calm place opens (live if available, otherwise Earth view). Earlier: Earth view
+  (satellite imagery, no key/login), street/satellite switch on the side map, "Open in
+  Google Earth" link, automatic Earth-view fallback after a failed/stalled stream.
+- Checked in the in-app browser on the live site: Earth view tiles load for Shibuya and
+  toggle works; a blocked YouTube embed (Shark Lagoon) fell back to satellite imagery
+  after 8 s with the note shown. YouTube embeds were blocked/bot-checked in that
+  browser, so live video is unverified.
+- The calm places have `query` strings but no verified pinned `videoIds`/`channelId`
+  yet; without a YouTube key they currently show satellite Earth view.
+- Not built yet: Windy webcams, verified live cams for calm places, automated checks.
 - Nobody has yet confirmed on a real browser + real YouTube key that live search,
   map, weather and street view all work end to end.
 
@@ -125,6 +138,11 @@ _Last updated: 2026-12-29, by Adam._
       beaches, wildlife, sky, underwater, space). Prefer official/public cams.
 - [x] Add an Earth/satellite view (Esri World Imagery, no key) and an "Open in Google
       Earth" link as a YouTube-free alternative — done by Adam, 2026-12-29.
+- [x] Add a peaceful default: calm mountains, lakes, valleys, forests, rivers and
+      temples, with `peaceful` as the default category — done by Adam, 2026-12-29.
+- [ ] Find and verify working live stream ids/channels for the calm places (official
+      temple darshan streams, mountain cams, river cams) so they play live without a
+      YouTube search key; add `videoIds`/`channelId` only once checked.
 - [ ] Add a short note in `README.md` about `AGENTS.md` / `CLAUDE.md` if it helps
       contributors.
 - [ ] Optional: a tiny check script (no build step) that validates `places.json`
@@ -146,6 +164,13 @@ _Last updated: 2026-12-29, by Adam._
   view instead of skipping when the place has coordinates (an 8 s watchdog in
   `js/video.js` catches YouTube's sign-in prompt, which fires no error); it only
   skips to another place when there are no coordinates (space, imaginary).
+- 2026-12-29 — Magesh wants the app for peace: default category is `peaceful`
+  (`calm: true` places — mountains, lakes, valleys, forests, rivers, temples). Keep new
+  calm places to quiet, natural, public places; loud/city categories stay available
+  but are not the default.
+- 2026-12-29 — Because Earth view now guarantees something shows for any place with
+  coordinates, the no-key "pinned places only" restriction was removed so calm places
+  (which have no verified pinned stream yet) can appear without a YouTube key.
 
 ## Blocked / needs Magesh
 
@@ -158,6 +183,7 @@ _Last updated: 2026-12-29, by Adam._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Adam | see `git log` | Added 45 calm places (mountain/lake/valley/forest/river/temple, `calm: true`), default `peaceful` category, removed no-key pinned-only pick so calm places appear (Earth view until live ids are verified). |
 | 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). Verified live: blocked Shark Lagoon embed fell back to satellite. |
 | 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |
 | 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
