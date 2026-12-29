@@ -123,7 +123,7 @@ async function show(place) {
   try {
     const ids = await findVideos(place, load('ytKey', ''));
     if (!isCurrent()) return;
-    const none = 'no working live stream.';
+    const none = load('ytKey', '') ? 'no working live stream.' : 'no live stream pinned here yet.';
     if (!ids.length) return fail(none);
     await play($('screen'), ids, isCurrent, () => fail(none));
   } catch (error) {

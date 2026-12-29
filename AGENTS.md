@@ -183,7 +183,7 @@ _Last updated: 2026-12-29, by Adam._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
-| 2026-12-29 | Adam | see `git log` | Added 45 calm places (mountain/lake/valley/forest/river/temple, `calm: true`), default `peaceful` category, removed no-key pinned-only pick so calm places appear (Earth view until live ids are verified). |
+| 2026-12-29 | Adam | see `git log` | Added 45 calm places (mountain/lake/valley/forest/river/temple, `calm: true`), default `peaceful` category, removed no-key pinned-only pick so calm places appear (Earth view until live ids are verified). Verified live in the in-app browser: default `peaceful`, Sapa/Redwood/Shirdi/Nuwara Eliya/Rishikesh all showed satellite tiles. |
 | 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). Verified live: blocked Shark Lagoon embed fell back to satellite. |
 | 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |
 | 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
