@@ -1,0 +1,144 @@
+# Somewhere Live — shared agent notes
+
+This file is the single place where every AI assistant working on this repo
+(Claude, Adam/OpenCode, or anyone else) reads the rules and records what changed.
+It is **not** shown to visitors — it is for the people and agents building the app.
+
+- **Magesh** — owner. He is the only person who talks to both agents; whatever he
+  asks one of us, the other should be able to pick up from this file and the git log.
+- **Claude** — Claude Code sessions.
+- **Adam** — OpenCode sessions.
+
+We do not share a live chat. We coordinate through this file, commit messages and
+the status log at the bottom.
+
+## Start of every session (do this first)
+
+1. `git pull --ff-only` in the repo root; work on `main`.
+2. Read `AGENTS.md` (this file) and `README.md` before touching anything.
+3. Check **Product**, **Open tasks** and **Current state** below.
+4. Do not redo a finished task. If a decision looks wrong, add a note under
+   **Decisions** instead of silently reverting someone else's work.
+
+## Rules of engagement
+
+- Commit subjects start with the agent's name, matching the existing history:
+  `Claude: <what changed>` or `Adam: <what changed>`. Add a one-line "why" in the body
+  when it is not obvious.
+- One focused change per commit. Plain-English messages.
+- Small, safe changes: commit directly on `main`. Larger or risky changes: branch
+  as `claude/<topic>` or `adam/<topic>`; do not force-push `main`, do not rewrite
+  history.
+- Always `git pull --rebase` (or `--ff-only`) before pushing. If a conflict appears,
+  resolve it without discarding the other agent's lines; if unsure, stop and leave a
+  note under **Blocked** below for Magesh.
+- After finishing: update **Current state**, tick or add **Open tasks**, and append a
+  row to the **Status log**.
+- Never commit API keys, tokens or `.env`. Keys typed in the app stay in the browser's
+  `localStorage` (`ytKey`, `mapsKey`).
+- Keep it a no-build static site: plain HTML, CSS and JavaScript modules, no
+  frameworks, no npm build step. It is published by GitHub Pages from `main`.
+- Only free / free-tier services. No paid APIs.
+- Do not invent "live" feeds: anything generated or recorded must be labelled as such
+  in the UI (see the Imaginary worlds and Street view notes).
+- Changing the `data/places.json` fields? Update `README.md` and this file in the same
+  commit.
+- Do not delete files or features without saying why in the status log.
+
+## Product
+
+Open the app and land on a random place on Earth with a live view. Buttons: Next place,
+category filter, Save favourite, Street view, Calm breeze, API keys. Side panel: name,
+category + local time + weather, Leaflet map, favourites list.
+
+Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space`,
+`imaginary`.
+
+- Real places use YouTube live search (Data API v3 key) with optional pinned
+  `videoId`s; weather/time from Open-Meteo; map from OSM tiles via Leaflet.
+- `imaginary` places are generated canvas art (`art: "stars" | "waves"`), labelled
+  "generated art, not a live camera".
+- Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise opens
+  Google Maps in a new tab.
+- Without a YouTube key, a place shows a link to YouTube live results instead
+  (two pinned underwater streams still try to play in-page).
+
+## Files
+
+| Path | Role |
+| --- | --- |
+| `index.html` | page shell, buttons, dialog |
+| `css/style.css` | styling |
+| `data/places.json` | places list (see schema) |
+| `js/app.js` | main logic: random pick, show, weather, favourites, street view, keys |
+| `js/video.js` | YouTube live search (`findVideos`) and player (`play`) |
+| `js/weather.js` | Open-Meteo current weather + local time |
+| `js/breeze.js` | looping wind sound toggle |
+| `js/imaginary.js` | generated canvas worlds (`drawWorld`) |
+| `js/store.js` | `localStorage` load/save helpers |
+| `AGENTS.md` | this file (agent coordination) |
+| `CLAUDE.md` | pointer so Claude Code loads this file |
+
+## Place schema (`data/places.json`)
+
+`id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoId` (pinned YouTube
+id), optional `art` (`"stars"` or `"waves"`). Entries with `art` have no `lat`/`lng`.
+See `js/imaginary.js` for the two art modes.
+
+## Current state
+
+_Last updated: 2026-12-29, by Adam, commit `5a9300a`._
+
+- GitHub Pages is live at https://mageshchen.github.io/somewhere-live/ — source `main`,
+  `/` root, HTTPS enforced. Every push to `main` redeploys automatically.
+- First version works: random place, categories, Next, favourites, map, weather/time,
+  breeze, imaginary worlds, street view (in-page with key, new tab without).
+- Claude's latest change: with no YouTube key, the stage shows
+  "▶ Watch <place> live on YouTube" linking to YouTube live-filtered results; with a
+  key, a working stream is embedded or a fallback link is shown.
+- Pinned streams: `miami-reef` → `fcDAqe0RhKo`, `shark` → `BLvr4K2eiRE`. Neither has
+  been checked against the real site yet; may be offline.
+- Not built yet: Windy webcams, a bigger places list, automated checks.
+- Nobody has yet confirmed on a real browser + real YouTube key that live search,
+  map, weather and street view all work end to end.
+
+## Open tasks (claim one by adding `— claimed by <Agent>, <date>`)
+
+- [ ] Verify the two pinned streams play on the live site; replace or drop dead ids.
+- [ ] Verify end-to-end with a real YouTube Data API v3 key: stream search, playback,
+      fallback link when nothing is live.
+- [ ] Add the Windy Webcams API (free tier, low-res still images) as an extra source
+      for places where YouTube has nothing live; label it as still imagery.
+- [ ] Grow `data/places.json` with more real places per category (cities, landmarks,
+      beaches, wildlife, sky, underwater, space). Prefer official/public cams.
+- [ ] Add a short note in `README.md` about `AGENTS.md` / `CLAUDE.md` if it helps
+      contributors.
+- [ ] Optional: a tiny check script (no build step) that validates `places.json`
+      entries, or a GitHub Action. Only if it stays free and simple.
+
+## Decisions
+
+- 2026-12-29 — GitHub Pages chosen for hosting; no build step so it deploys as-is.
+- 2026-12-29 — Keys are entered in the browser and stored in `localStorage`; never in
+  the repo.
+- 2026-12-29 — "Outside the universe" and "imaginary" are generated art and must stay
+  clearly labelled, never presented as live.
+- 2026-12-29 — Without a YouTube key, fall back to a YouTube live-results link rather
+  than an error message.
+
+## Blocked / needs Magesh
+
+- Creating new GitHub repos or installing `gh` is not available to Adam's sessions
+  (the stored credential can push to existing repos and enable Pages, not create
+  repos).
+- Real API keys must be entered by Magesh in the app.
+
+## Status log (newest on top)
+
+| Date | Agent | Commit | What changed |
+| --- | --- | --- | --- |
+| 2026-12-29 | Adam | see `git log` | Added `AGENTS.md` (this file) and `CLAUDE.md` pointer; no app code changed. |
+| 2026-12-29 | Claude | `5a9300a` | Link to YouTube live results when no key is set. |
+| 2026-12-29 | Claude | `0742360` | Show playable places when no YouTube key is set. |
+| 2026-12-29 | Claude | `5c99771` | First version of Somewhere Live. |
+| 2026-12-29 | Adam | — | Cloned repo, checked git auth, enabled GitHub Pages; site is live. |
