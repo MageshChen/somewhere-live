@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Somewhere Live</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Somewhere Live</h1>
+    <select id="category" aria-label="Category"></select>
+    <button id="next">Next place</button>
+    <button id="fav">☆ Save</button>
+    <button id="street">Street view</button>
+    <button id="breeze" aria-pressed="false">Calm breeze</button>
+    <button id="settings">API keys</button>
+  </header>
+  <main>
+    <section id="stage">
+      <div id="screen"></div>
+      <p id="note" role="status"></p>
+    </section>
+    <aside>
+      <h2 id="name"></h2>
+      <p id="meta"></p>
+      <div id="map"></div>
+      <h3>Favourites</h3>
+      <ul id="favs"></ul>
+    </aside>
+  </main>
+  <dialog id="keys">
+    <form method="dialog">
+      <label>YouTube Data API key <input id="ytKey" autocomplete="off"></label>
+      <label>Google Maps Embed API key (optional) <input id="mapsKey" autocomplete="off"></label>
+      <p>Saved only in this browser.</p>
+      <button value="save">Save</button>
+      <button value="cancel">Cancel</button>
+    </form>
+  </dialog>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

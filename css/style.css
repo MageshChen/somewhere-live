@@ -1,0 +1,19 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; background: #0d1520; color: #e8eef5; }
+header { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding: .75rem 1rem; }
+h1 { font-size: 1.2rem; margin: 0 auto 0 0; }
+button, select, input { font: inherit; padding: .4rem .8rem; border-radius: .5rem; border: 1px solid #33465c; background: #172435; color: inherit; }
+button { cursor: pointer; }
+button[aria-pressed="true"] { background: #2d6a8f; }
+main { display: grid; grid-template-columns: 1fr 320px; gap: 1rem; padding: 0 1rem 1rem; }
+#screen { aspect-ratio: 16 / 9; background: #000; border-radius: .75rem; overflow: hidden; }
+#screen iframe, #screen canvas { width: 100%; height: 100%; border: 0; display: block; }
+#map { height: 220px; border-radius: .75rem; }
+#favs { padding: 0; list-style: none; }
+#favs li { margin-bottom: .35rem; }
+#favs button { width: 100%; text-align: left; }
+dialog { background: #172435; color: inherit; border: 1px solid #33465c; border-radius: .75rem; }
+dialog label { display: block; margin-bottom: .75rem; }
+dialog input { display: block; width: 18rem; max-width: 100%; }
+a { color: #8fd0ff; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }

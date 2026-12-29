@@ -1,0 +1,17 @@
+[
+  {"id":"tokyo","name":"Shibuya, Tokyo","category":"city","lat":35.6595,"lng":139.7005,"query":"Shibuya crossing live cam"},
+  {"id":"nyc","name":"Times Square, New York","category":"city","lat":40.758,"lng":-73.9855,"query":"Times Square live cam"},
+  {"id":"dublin","name":"Temple Bar, Dublin","category":"city","lat":53.3455,"lng":-6.2642,"query":"Temple Bar Dublin live cam"},
+  {"id":"venice","name":"Venice, Italy","category":"landmark","lat":45.438,"lng":12.3359,"query":"Venice Grand Canal live cam"},
+  {"id":"jerusalem","name":"Western Wall, Jerusalem","category":"landmark","lat":31.7767,"lng":35.2345,"query":"Western Wall live cam"},
+  {"id":"rio","name":"Copacabana, Rio","category":"beach","lat":-22.9711,"lng":-43.1822,"query":"Copacabana beach live cam"},
+  {"id":"waikiki","name":"Waikiki, Hawaii","category":"beach","lat":21.2767,"lng":-157.8275,"query":"Waikiki beach live cam"},
+  {"id":"africa","name":"Sabi Sand, South Africa","category":"wildlife","lat":-24.8,"lng":31.5,"query":"Africa waterhole live cam"},
+  {"id":"katmai","name":"Katmai, Alaska","category":"wildlife","lat":58.55,"lng":-155.78,"query":"Katmai bear cam live"},
+  {"id":"miami-reef","name":"Coral City reef, Miami","category":"underwater","lat":25.77,"lng":-80.14,"query":"Coral City Camera live","videoId":"fcDAqe0RhKo"},
+  {"id":"shark","name":"Shark Lagoon, Long Beach","category":"underwater","lat":33.762,"lng":-118.1966,"query":"Aquarium of the Pacific shark lagoon live cam","videoId":"BLvr4K2eiRE"},
+  {"id":"aurora","name":"Northern lights, Manitoba","category":"sky","lat":58.768,"lng":-94.165,"query":"northern lights live cam Churchill"},
+  {"id":"iss","name":"Earth from the space station","category":"space","query":"ISS live Earth view"},
+  {"id":"nebula","name":"Beyond the universe","category":"imaginary","art":"stars"},
+  {"id":"dream","name":"Floating dream sea","category":"imaginary","art":"waves"}
+]
