@@ -4,7 +4,7 @@ const CACHE_MS = 3 * 60 * 60 * 1000; // saves YouTube search quota
 
 // Returns candidate video ids: live search results first, then the pinned one.
 export async function findVideos(place, key) {
-  const pinned = place.videoId ? [place.videoId] : [];
+  const pinned = place.videoIds ?? [];
   if (!key) return pinned;
   const cache = load('videoCache', {});
   const hit = cache[place.id];

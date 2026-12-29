@@ -30,6 +30,11 @@ const hasSpot = (p) => p.lat !== undefined;
 function randomPlace() {
   const wanted = $('category').value;
   let pool = places.filter((p) => wanted === 'all' || p.category === wanted);
+  // Without a key, stick to places that play inside the app.
+  if (!load('ytKey', '')) {
+    const inApp = pool.filter((p) => p.videoIds || p.channelId || p.art);
+    if (inApp.length) pool = inApp;
+  }
   const lastId = current?.id ?? load('last', null);
   if (pool.length > 1) pool = pool.filter((p) => p.id !== lastId);
   return pool[Math.floor(Math.random() * pool.length)];
@@ -72,6 +77,15 @@ async function show(place) {
   if (place.art) {
     stopArt = drawWorld($('screen'), place.art);
     $('note').textContent = 'Imaginary world: generated art, not a live camera.';
+    return;
+  }
+
+  if (place.channelId && !load('ytKey', '')) {
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube.com/embed/live_stream?channel=${place.channelId}&autoplay=1&mute=1`;
+    frame.allow = 'autoplay; encrypted-media; fullscreen';
+    frame.allowFullscreen = true;
+    $('screen').replaceChildren(frame);
     return;
   }
 

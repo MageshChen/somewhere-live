@@ -8,13 +8,13 @@ Open http://localhost:8000 (double-clicking index.html will not work).
 
 ## Keys
 Click **API keys** in the app.
-- **YouTube Data API v3** (free, daily quota): enable it in Google Cloud Console and create a key. Without it, each place links to YouTube's live results (two underwater streams try to play in the page).
+- **YouTube Data API v3** (free, daily quota): enable it in Google Cloud Console and create a key. Without it, only places with a pinned stream, channel or generated world are picked, so you stay in the app.
 - **Maps Embed API** (optional): shows street view inside the app; otherwise it opens in Google Maps.
 
 Never commit keys. Keys typed in the app stay in your browser.
 
 ## Add a place
-Add an entry to `data/places.json`: `id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoId`.
+Add an entry to `data/places.json`: `id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoIds` (list) or `channelId`.
 
 ## Publish
 Push to GitHub, then Settings > Pages > deploy from the main branch.

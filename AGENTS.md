@@ -55,13 +55,13 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
 `imaginary`.
 
 - Real places use YouTube live search (Data API v3 key) with optional pinned
-  `videoId`s; weather/time from Open-Meteo; map from OSM tiles via Leaflet.
+  `videoIds`; weather/time from Open-Meteo; map from OSM tiles via Leaflet.
 - `imaginary` places are generated canvas art (`art: "stars" | "waves"`), labelled
   "generated art, not a live camera".
 - Street view uses Google Maps Embed API when a `mapsKey` is saved, otherwise opens
   Google Maps in a new tab.
-- Without a YouTube key, a place shows a link to YouTube live results instead
-  (two pinned underwater streams still try to play in-page).
+- Without a YouTube key, random picks are limited to places that play in-page
+  (pinned `videoIds`, `channelId` or art); if a stream fails, a YouTube link shows.
 
 ## Files
 
@@ -81,8 +81,8 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
 
 ## Place schema (`data/places.json`)
 
-`id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoId` (pinned YouTube
-id), optional `art` (`"stars"` or `"waves"`). Entries with `art` have no `lat`/`lng`.
+`id`, `name`, `category`, `lat`, `lng`, `query`, optional `videoIds` (list of pinned
+YouTube ids), optional `channelId` (embeds that channel's live stream), optional `art` (`"stars"` or `"waves"`). Entries with `art` have no `lat`/`lng`.
 See `js/imaginary.js` for the two art modes.
 
 ## Current state
@@ -96,15 +96,15 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 - Claude's latest change: with no YouTube key, the stage shows
   "▶ Watch <place> live on YouTube" linking to YouTube live-filtered results; with a
   key, a working stream is embedded or a fallback link is shown.
-- Pinned streams: `miami-reef` → `fcDAqe0RhKo`, `shark` → `BLvr4K2eiRE`. Neither has
-  been checked against the real site yet; may be offline.
+- Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
+  Ids came from web search; none has been checked playing on the real site.
 - Not built yet: Windy webcams, a bigger places list, automated checks.
 - Nobody has yet confirmed on a real browser + real YouTube key that live search,
   map, weather and street view all work end to end.
 
 ## Open tasks (claim one by adding `— claimed by <Agent>, <date>`)
 
-- [ ] Verify the two pinned streams play on the live site; replace or drop dead ids.
+- [ ] Verify the pinned streams and channel play on the live site; replace or drop dead ids.
 - [ ] Verify end-to-end with a real YouTube Data API v3 key: stream search, playback,
       fallback link when nothing is live.
 - [ ] Add the Windy Webcams API (free tier, low-res still images) as an extra source
@@ -123,8 +123,8 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
   the repo.
 - 2026-12-29 — "Outside the universe" and "imaginary" are generated art and must stay
   clearly labelled, never presented as live.
-- 2026-12-29 — Without a YouTube key, fall back to a YouTube live-results link rather
-  than an error message.
+- 2026-12-29 — Magesh wants to stay inside the app: without a key, pick in-page places;
+  the YouTube link is only a fallback.
 
 ## Blocked / needs Magesh
 
@@ -137,6 +137,7 @@ _Last updated: 2026-12-29, by Adam, commit `5a9300a`._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Claude | see `git log` | Pinned streams so places play in-page without a key. |
 | 2026-12-29 | Adam | see `git log` | Added `AGENTS.md` (this file) and `CLAUDE.md` pointer; no app code changed. |
 | 2026-12-29 | Claude | `5a9300a` | Link to YouTube live results when no key is set. |
 | 2026-12-29 | Claude | `0742360` | Show playable places when no YouTube key is set. |
