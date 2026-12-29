@@ -107,10 +107,16 @@ async function show(place) {
     return;
   }
 
-  // Never send the viewer away: skip to another place that can play here.
+  // Never send the viewer away: a place with coordinates falls back to satellite
+  // imagery; places without coordinates skip to another place that can play here.
   const fail = (message) => {
     if (!isCurrent()) return;
     failed.add(place.id);
+    if (window.L && hasSpot(place)) {
+      showEarth(place);
+      $('note').replaceChildren(`${place.name}: ${message} Showing recorded satellite imagery instead. `, earthLink(place));
+      return;
+    }
     show(randomPlace()).then(() => { $('note').textContent = `${place.name}: ${message} Moved on.`; });
   };
   try {

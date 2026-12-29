@@ -66,8 +66,10 @@ Categories: `city`, `landmark`, `beach`, `wildlife`, `underwater`, `sky`, `space
   "Open in Google Earth" link under the map (the one intentional new-tab link; the
   in-app Earth view is the default). Labelled recorded imagery, not live.
 - Without a YouTube key, random picks are limited to places that play in-page
-  (pinned `videoIds`, `channelId` or art); if a stream fails, the app skips to another
-  place. No YouTube links.
+  (pinned `videoIds`, `channelId` or art). No YouTube links.
+- If a stream errors or has not started within 8 s (`js/video.js` watchdog), a place
+  with coordinates falls back to its satellite Earth view; places without coordinates
+  skip to another place.
 
 ## Files
 
@@ -103,7 +105,9 @@ _Last updated: 2026-12-29, by Adam._
 - Pinned: `tokyo`, `nyc`, `miami-reef`, `shark` (video ids), `iss` (Sen channel).
   Ids came from web search; none has been checked playing on the real site.
 - Adam's latest change: Earth view (satellite imagery, no key/login), street/satellite
-  switch on the side map, and "Open in Google Earth" link. Not yet checked in a browser.
+  switch on the side map, "Open in Google Earth" link, and automatic Earth-view fallback
+  when a stream errors or does not start in 8 s. Earth view checked in the in-app
+  browser on the live site (Shibuya) — tiles load, toggle works.
 - Not built yet: Windy webcams, a bigger places list, automated checks.
 - Nobody has yet confirmed on a real browser + real YouTube key that live search,
   map, weather and street view all work end to end.
@@ -136,6 +140,10 @@ _Last updated: 2026-12-29, by Adam._
 - 2026-12-29 — YouTube's own sign-in/bot prompts cannot be controlled from the app;
   Earth view (recorded satellite imagery, no key/login) is the fallback that avoids
   YouTube entirely, and it must stay labelled as not live.
+- 2026-12-29 — A failed or silent stream falls back to that place's satellite Earth
+  view instead of skipping when the place has coordinates (an 8 s watchdog in
+  `js/video.js` catches YouTube's sign-in prompt, which fires no error); it only
+  skips to another place when there are no coordinates (space, imaginary).
 
 ## Blocked / needs Magesh
 
@@ -148,6 +156,7 @@ _Last updated: 2026-12-29, by Adam._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). |
 | 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |
 | 2026-12-29 | Claude | see `git log` | Street view no longer opens a new tab; added visible version `v4`. |
 | 2026-12-29 | Claude | see `git log` | Removed YouTube links; failed streams skip to another place (Magesh asked to stay in the app). |

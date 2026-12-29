@@ -42,9 +42,28 @@ export async function play(container, ids, isCurrent, onAllFailed) {
   if (!id) return onAllFailed();
   const target = document.createElement('div');
   container.replaceChildren(target);
-  new window.YT.Player(target, {
+  let started = false;
+  let done = false;
+  const next = () => {
+    if (done) return;
+    done = true;
+    if (isCurrent()) play(container, rest, isCurrent, onAllFailed);
+  };
+  // YouTube can show a sign-in check instead of an error; don't wait forever.
+  const timer = setTimeout(() => {
+    if (started) return;
+    try { player.destroy(); } catch { /* not ready yet */ }
+    next();
+  }, 8000);
+  const player = new window.YT.Player(target, {
     videoId: id,
     playerVars: { autoplay: 1, mute: 1, playsinline: 1 },
-    events: { onError: () => isCurrent() && play(container, rest, isCurrent, onAllFailed) },
+    events: {
+      onReady: (event) => { try { event.target.mute(); event.target.playVideo(); } catch { /* ignore */ } },
+      onStateChange: (event) => {
+        if (event.data === 1 || event.data === 3) { started = true; clearTimeout(timer); }
+      },
+      onError: () => { clearTimeout(timer); next(); },
+    },
   });
 }
