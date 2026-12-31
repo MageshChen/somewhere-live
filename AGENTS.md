@@ -49,9 +49,19 @@ the status log at the bottom.
 
 Open the app and land on a random **peaceful** place on Earth (Magesh's goal: a calm
 app that brings him peace — mountains, lush green, quiet temples, deep valleys with
-rivers). Buttons: Earth view, Next place, category filter, Save favourite, Street view,
+rivers). Buttons: Earth view, Walk there, Next place, category filter, Save favourite, Street view,
 Calm breeze, API keys. Side panel: name, category + local time + weather, Leaflet map,
 favourites list.
+
+- **No-repeat visits** (`js/app.js`): `Next place` uses a shuffled queue with a `seen` set so places do not repeat until the whole current pool has been visited; the category dropdown includes `★ My saves (n)` to cycle only through saved favourites. Saving a place rebuilds the queue.
+- **Walk there** (`js/walk.js`): plays a pinned recorded first-person walking tour (`walkIds` in
+  `data/places.json`, no key, 32 calm places verified via YouTube search + oEmbed) with an
+  **Another walk →** button where multiple exist, plus a **Look around (photos)** toggle that
+  opens interactive geotagged ground-level photos from Wikimedia Commons (free public API, no key,
+  CORS): widening radii (1.5/4/10/25/60 km), shortest-distance chain, drag to look around, scroll
+  to zoom, W/→ step forward, S/← back; side map marker moves to the current viewpoint. Everything is
+  labelled recorded, photos are credited to the photographer, never live. Disabled without
+  coordinates; places without `walkIds` open straight into the photo viewpoints.
 
 Categories: `mountain`, `lake`, `valley`, `forest`, `river`, `temple` (the calm set,
 marked `calm: true` and grouped by the default **peaceful** filter), plus `city`,
@@ -81,6 +91,7 @@ marked `calm: true` and grouped by the default **peaceful** filter), plus `city`
 | Path | Role |
 | --- | --- |
 | `index.html` | page shell, buttons, dialog |
+| `start.bat` | Windows one-click local server + browser launcher |
 | `css/style.css` | styling |
 | `data/places.json` | places list (see schema) |
 | `js/app.js` | main logic: random pick, show, weather, favourites, street view, keys |
@@ -88,6 +99,7 @@ marked `calm: true` and grouped by the default **peaceful** filter), plus `city`
 | `js/weather.js` | Open-Meteo current weather + local time |
 | `js/breeze.js` | looping wind sound toggle |
 | `js/imaginary.js` | generated canvas worlds (`drawWorld`) |
+| `js/walk.js` | first-person ground-level photo walk (`startWalk`) |
 | `js/store.js` | `localStorage` load/save helpers |
 | `AGENTS.md` | this file (agent coordination) |
 | `CLAUDE.md` | pointer so Claude Code loads this file |
@@ -95,14 +107,14 @@ marked `calm: true` and grouped by the default **peaceful** filter), plus `city`
 ## Place schema (`data/places.json`)
 
 `id`, `name`, `category`, `lat`, `lng`, `query`, optional `calm: true` (include in the
-default `peaceful` filter), optional `videoIds` (list of pinned YouTube ids), optional
+default `peaceful` filter), optional `videoIds` (list of pinned YouTube live ids), optional `walkIds` (list of recorded walking-tour YouTube ids), optional
 `channelId` (embeds that channel's live stream), optional `art` (`"stars"` or
 `"waves"`). Entries with `art` have no `lat`/`lng`. See `js/imaginary.js` for the two
 art modes.
 
 ## Current state
 
-_Last updated: 2026-12-29, by Adam._
+_Last updated: 2026-12-31, by Adam (walk mode)._
 
 - GitHub Pages is live at https://mageshchen.github.io/somewhere-live/ — source `main`,
   `/` root, HTTPS enforced. Every push to `main` redeploys automatically.
@@ -183,6 +195,10 @@ _Last updated: 2026-12-29, by Adam._
 
 | Date | Agent | Commit | What changed |
 | --- | --- | --- | --- |
+| 2026-12-31 | Adam | — | Upgraded **Walk there** to play pinned recorded first-person walking tours (`walkIds`, 32 calm places verified) with **Another walk →** and a **Look around (photos)** toggle for the interactive Commons viewpoints. Verified video + photo modes on Lake Kawaguchi & Mt. Fuji. |
+| 2026-12-31 | Adam | — | Added no-repeat shuffled visit queue and `★ My saves` category to cycle saved favourites; fixed `stopWalk?.stop()` TypeError and walk-mode race with YouTube fallback. Verified 12 distinct places in a row and favourites-only cycling. |
+| 2026-12-31 | Adam | — | Added **Walk there** (`js/walk.js`): first-person ground-level photo walk via Wikimedia Commons geotagged photos (no key), with drag-look, zoom, W/→ step, S/← back, side-map viewpoint marker and photo credits. Verified in browser on Yakushima forest and Philosopher's Path, Kyoto. |
+| 2026-12-31 | Adam | — | Added `start.bat` (Windows one-click local server + browser) and README/AGENTS notes. Verified `python -m http.server 8000` serves the app locally. |
 | 2026-12-29 | Adam | see `git log` | Added 45 calm places (mountain/lake/valley/forest/river/temple, `calm: true`), default `peaceful` category, removed no-key pinned-only pick so calm places appear (Earth view until live ids are verified). Verified live in the in-app browser: default `peaceful`, Sapa/Redwood/Shirdi/Nuwara Eliya/Rishikesh all showed satellite tiles. |
 | 2026-12-29 | Adam | see `git log` | Earth view auto-fallback when a stream fails or stalls 8 s (no more silent black stage / sign-in limbo). Verified live: blocked Shark Lagoon embed fell back to satellite. |
 | 2026-12-29 | Adam | see `git log` | Added Earth view (Esri satellite stage, toggle back to live), street/satellite layer switch on side map, "Open in Google Earth" link, README notes. |

@@ -3,6 +3,7 @@ import { findVideos, play } from './video.js';
 import { getWeather, localTime } from './weather.js';
 import { toggleBreeze } from './breeze.js';
 import { drawWorld } from './imaginary.js';
+import { startWalk } from './walk.js';
 
 const $ = (id) => document.getElementById(id);
 const places = await (await fetch('data/places.json')).json();
@@ -14,6 +15,8 @@ let clock;
 let map;
 let marker;
 let stageMap; // satellite map shown on the stage while Earth view is on
+let stopWalk;
+let walkOn = false;
 let earthOn = false;
 const IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 const IMAGERY_CREDIT = 'Imagery &copy; Esri, Maxar, Earthstar Geographics';
@@ -27,8 +30,8 @@ if (window.L) {
   window.L.control.layers({ 'Street map': streets, 'Satellite': satellite }).addTo(map);
 }
 
-for (const value of ['peaceful', 'all', ...new Set(places.map((p) => p.category))]) {
-  $('category').add(new Option(value, value));
+for (const value of ['peaceful', 'all', 'favourites', ...new Set(places.map((p) => p.category))]) {
+  $('category').add(new Option(value === 'favourites' ? '★ My saves' : value, value));
 }
 
 const hasSpot = (p) => p.lat !== undefined;
@@ -43,36 +46,71 @@ function earthLink(place) {
   return link;
 }
 
-function randomPlace() {
-  const wanted = $('category').value;
-  const pool = wanted === 'peaceful'
-    ? places.filter((p) => p.calm)
-    : places.filter((p) => wanted === 'all' || p.category === wanted);
-  let untried = pool.filter((p) => !failed.has(p.id));
-  if (!untried.length) {
-    // Tried everything here; failed places can come round again (they show Earth view).
-    failed.clear();
-    untried = pool;
+const failed = new Set(); // places whose stream did not play in this session
+const seen = new Set();   // places already shown in this session (prevents repeats)
+let favMode = false;      // when true, Next place walks through saved favourites
+
+function shuffle(list) {
+  const out = [...list];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
   }
-  const lastId = current?.id ?? load('last', null);
-  if (untried.length > 1) untried = untried.filter((p) => p.id !== lastId);
-  return untried[Math.floor(Math.random() * untried.length)];
+  return out;
 }
 
-const failed = new Set(); // places whose stream did not play in this session
+let queue = [];           // shuffled, no-repeat visit order for the current pool
+let queueKey = '';
+
+function poolFor(key) {
+  if (key === 'favourites') return places.filter((p) => favs.includes(p.id));
+  if (key === 'peaceful') return places.filter((p) => p.calm);
+  if (key === 'all') return places;
+  return places.filter((p) => p.category === key);
+}
+
+function nextPlace() {
+  const key = favMode ? 'favourites' : $('category').value;
+  let pool = poolFor(key);
+  if (!pool.length) return null;
+
+  // Rebuild the shuffled queue when the pool changes or every place has been seen.
+  if (queueKey !== key || queue.every((p) => seen.has(p.id))) {
+    seen.clear();
+    for (const id of failed) seen.delete(id);
+    queueKey = key;
+    queue = shuffle(pool);
+    // Put the current place at the very end so it cannot repeat immediately.
+    if (current && queue.length > 1) {
+      queue = queue.filter((p) => p.id !== current.id);
+      queue.push(current);
+    }
+  }
+
+  const pick = queue.find((p) => !seen.has(p.id) && p.id !== current?.id) || queue[0];
+  seen.add(pick.id);
+  return pick;
+}
+
+const randomPlace = nextPlace;
 
 async function show(place) {
   const mine = ++visit;
   const isCurrent = () => mine === visit;
   current = place;
+  seen.add(place.id);
   save('last', place.id);
   stopArt?.();
   stopArt = undefined;
+  stopWalk?.stop();
+  stopWalk = undefined;
+  walkOn = false;
   stageMap?.remove();
   stageMap = undefined;
   earthOn = false;
   $('earth').setAttribute('aria-pressed', 'false');
   $('earth').textContent = 'Earth view';
+  $('walk').setAttribute('aria-pressed', 'false');
   clearInterval(clock);
   $('screen').replaceChildren();
   $('name').textContent = place.name;
@@ -80,6 +118,7 @@ async function show(place) {
   $('note').textContent = '';
   $('street').disabled = !hasSpot(place);
   $('earth').disabled = !hasSpot(place);
+  $('walk').disabled = !hasSpot(place);
   $('links').classList.toggle('hidden', !hasSpot(place));
   if (hasSpot(place)) $('googleEarth').href = earthUrl(place);
   renderFavs();
@@ -111,10 +150,10 @@ async function show(place) {
   // Never send the viewer away: a place with coordinates falls back to satellite
   // imagery; places without coordinates skip to another place that can play here.
   const fail = (message) => {
-    if (!isCurrent()) return;
+    if (!isCurrent() || walkOn) return;
     failed.add(place.id);
     if (window.L && hasSpot(place)) {
-      showEarth(place);
+      showEarth(place, mine);
       $('note').replaceChildren(`${place.name}: ${message} Showing recorded satellite imagery instead. `, earthLink(place));
       return;
     }
@@ -132,10 +171,16 @@ async function show(place) {
 }
 
 // YouTube-free alternative: recorded satellite imagery of the place, no key or login.
-function showEarth(place) {
+function showEarth(place, expectedVisit) {
+  // Ignore a late stream failure if the viewer has moved on to walk/street/another place.
+  if (expectedVisit !== undefined && expectedVisit !== visit) return;
   visit++; // ignore any stream or weather response still on its way
   stopArt?.();
   stopArt = undefined;
+  stopWalk?.stop();
+  stopWalk = undefined;
+  walkOn = false;
+  $('walk').setAttribute('aria-pressed', 'false');
   earthOn = true;
   $('earth').setAttribute('aria-pressed', 'true');
   $('earth').textContent = 'Back to live';
@@ -164,6 +209,8 @@ async function showWeather(place, isCurrent) {
 
 function renderFavs() {
   $('fav').textContent = favs.includes(current.id) ? '★ Saved' : '☆ Save';
+  [...$('category').options].find((o) => o.value === 'favourites').textContent = `★ My saves (${favs.length})`;
+  if (favMode && !favs.length) $('note').textContent = 'Save a place with ☆ Save to build your own walk.';
   $('favs').replaceChildren(...places.filter((p) => favs.includes(p.id)).map((p) => {
     const item = document.createElement('li');
     const button = document.createElement('button');
@@ -174,12 +221,53 @@ function renderFavs() {
   }));
 }
 
-$('next').onclick = () => show(randomPlace());
-$('category').onchange = () => show(randomPlace());
+$('next').onclick = () => {
+  const place = randomPlace();
+  if (place) show(place);
+  else $('note').textContent = 'No saved places yet — click ☆ Save to add some.';
+};
+$('category').onchange = () => {
+  favMode = $('category').value === 'favourites';
+  queueKey = '';
+  const place = randomPlace();
+  if (place) show(place);
+  else $('note').textContent = 'No saved places yet — click ☆ Save to add some.';
+};
 $('fav').onclick = () => {
   favs = favs.includes(current.id) ? favs.filter((id) => id !== current.id) : [...favs, current.id];
   save('favs', favs);
+  queueKey = ''; // rebuild queue so a newly saved place can be visited
   renderFavs();
+};
+function showWalk(place) {
+  visit++; // cancel any stream or weather response still on its way
+  walkOn = true;
+  stopArt?.();
+  stopArt = undefined;
+  stageMap?.remove();
+  stageMap = undefined;
+  earthOn = false;
+  $('earth').setAttribute('aria-pressed', 'false');
+  $('earth').textContent = 'Earth view';
+  $('walk').setAttribute('aria-pressed', 'true');
+  stopWalk = startWalk($('screen'), place, {
+    onNote: (text) => { $('note').textContent = text; },
+    onPosition: (shot) => {
+      marker?.remove();
+      if (map) marker = window.L.circleMarker([shot.lat, shot.lng], { color: '#8fd0ff', radius: 7 }).addTo(map);
+    },
+  });
+}
+$('walk').onclick = () => {
+  if (!hasSpot(current)) return;
+  if ($('walk').getAttribute('aria-pressed') === 'true') {
+    // Leave walk mode directly: no YouTube player race on the way out.
+    stopWalk?.stop();
+    stopWalk = undefined;
+    walkOn = false;
+    $('walk').setAttribute('aria-pressed', 'false');
+    showEarth(current);
+  } else showWalk(current);
 };
 $('breeze').onclick = () => $('breeze').setAttribute('aria-pressed', toggleBreeze());
 $('earth').onclick = () => {
@@ -195,6 +283,10 @@ $('street').onclick = () => {
     return;
   }
   visit++; // cancel any stream still loading
+  stopWalk?.stop();
+  stopWalk = undefined;
+  walkOn = false;
+  $('walk').setAttribute('aria-pressed', 'false');
   stageMap?.remove();
   stageMap = undefined;
   earthOn = false;
